@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSMS 2386 — MGS Yield Curve Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f4f6f9; color: #1f2937; }
+    .wrap { max-width: 1040px; margin: 24px auto; padding: 0 16px; }
+    .header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .kpi-label { font-size: 12px; color: #6b7280; text-transform: uppercase; }
+    .kpi-val { font-size: 28px; font-weight: 700; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .note { font-size: 13px; color: #4b5563; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 8px; text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1 style="margin:0;font-size:22px;">MGS Yield Curve &amp; Bond Impact Dashboard</h1>
+        <div class="note">Source: BNM Benchmark Yields Daily | Period: 1 Dec 2025 – 30 Nov 2026</div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="card">
+        <div class="kpi-label">Slope (1 Dec 2025)</div>
+        <div class="kpi-val">42 bps</div>
+        <div class="note">10Y (3.46%) − 3Y (3.04%)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Slope (30 Nov 2026)</div>
+        <div class="kpi-val">44 bps</div>
+        <div class="note">10Y (3.80%) − 3Y (3.36%)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Curve Change</div>
+        <div class="kpi-val">+2 bps</div>
+        <div class="note">Yield curve steepened</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3 style="margin-top:0;">Yield Curve Comparison</h3>
+        <canvas id="curveChart"></canvas>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">3Y vs 10Y Time Series (Sample Endpoints)</h3>
+        <canvas id="tsChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin-top:0;">Bond Price Impact (RM1,000,000 Face Value, 4% Semi-Annual Coupon)</h3>
+      <table>
+        <thead>
+          <tr><th>Tenor</th><th>1 Dec 2025 Yield</th><th>30 Nov 2026 Yield</th><th>Price Change (%)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>10-Year MGS</td><td>3.46%</td><td>3.80%</td><td>-2.76%</td></tr>
+          <tr><td>3-Year MGS</td><td>3.04%</td><td>3.36%</td><td>-0.90%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card note">
+      <strong>Data Cleaning Note:</strong> Blank/missing yield rows from the BNM CSV were removed prior to analysis (period: 1 Dec 2025 – 30 Nov 2026; comparison dates: 1 Dec 2025 and 30 Nov 2026). Replace the time series endpoints with your full daily CSV series when hosting for your public link.
+    </div>
+  </div>
+
+  <script>
+    new Chart(document.getElementById('curveChart'), {
+      type: 'line',
+      data: {
+        labels: ['3Y', '5Y', '7Y', '10Y'],
+        datasets: [
+          { label: '1 Dec 2025 (%)', data: [3.04, 3.20, 3.35, 3.46], tension: 0.25 },
+          { label: '30 Nov 2026 (%)', data: [3.36, 3.52, 3.66, 3.80], tension: 0.25 }
+        ]
+      }
+    });
+
+    new Chart(document.getElementById('tsChart'), {
+      type: 'line',
+      data: {
+        labels: ['1 Dec 2025', '30 Nov 2026'],
+        datasets: [
+          { label: '3Y MGS (%)', data: [3.04, 3.36], tension: 0.2 },
+          { label: '10Y MGS (%)', data: [3.46, 3.80], tension: 0.2 }
+        ]
+      }
+    });
+  </script>
+</body>
+</html>
